@@ -38,6 +38,11 @@ export const DOSSIERS: Record<ConditionKey, Dossier> = {
   },
 };
 
+export const SCENARIOS: Record<ConditionKey, string> = {
+  endo: "Every period I get cramps so bad I can't stand up, and painkillers barely help. It hurts during sex, and around my cycle I get bloating, nausea and painful bowel movements. This has been going on since I was a teenager.",
+  pots: "When I stand up my heart races and I feel dizzy, like I'm about to faint. I'm exhausted all the time, showers make it worse, and I can't exercise without feeling awful for days.",
+};
+
 /** Counts how many condition keywords appear in the narrative; ties go to endo. */
 export function pickCondition(narrative: string): ConditionKey {
   const t = narrative.toLowerCase();
