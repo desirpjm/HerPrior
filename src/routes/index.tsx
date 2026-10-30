@@ -52,8 +52,10 @@ function Index() {
 
   const generate = () => {
     const t = text.toLowerCase();
-    const pots = /(dizz|faint|heart rac|stand|tachy|lighthead)/.test(t);
-    setResult(pots ? DOSSIERS.pots : DOSSIERS.endo);
+    const score = (words: string[]) => words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
+    const endo = score(["period", "cramp", "sex", "intercourse", "bowel", "bloat", "nausea", "pelvic", "cycle", "menstrual"]);
+    const pots = score(["dizzy", "dizz", "faint", "heart rac", "tachy", "lighthead", "standing up", "exercise", "showers"]);
+    setResult(pots > endo ? DOSSIERS.pots : DOSSIERS.endo);
     setChecked({});
   };
 
