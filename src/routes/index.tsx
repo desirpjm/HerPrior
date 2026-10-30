@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { DOSSIERS, type Dossier, SCENARIOS, pickCondition } from "@/lib/dossier";
+import { SUMMARIES, type Summary, SCENARIOS, pickCondition } from "@/lib/dossier";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HerPrior — Symptoms to ICD-10 Clinical Dossiers" },
-      { name: "description", content: "Translate your symptom story into a clinical dossier with ICD-10 codes and physician questions." },
-      { property: "og:title", content: "HerPrior — Symptoms to ICD-10 Clinical Dossiers" },
-      { property: "og:description", content: "Translate your symptom story into a clinical dossier with ICD-10 codes and physician questions." },
+      { title: "HerPrior — Describe Your Symptoms in Standard Medical Terms" },
+      { name: "description", content: "Write about your symptoms in your own words and get them described in standard medical terms (ICD-10 codes) to share with your doctor. Nothing is stored." },
+      { property: "og:title", content: "HerPrior — Describe Your Symptoms in Standard Medical Terms" },
+      { property: "og:description", content: "Write about your symptoms in your own words and get them described in standard medical terms (ICD-10 codes) to share with your doctor. Nothing is stored." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -18,11 +18,11 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<Dossier | null>(null);
+  const [result, setResult] = useState<Summary | null>(null);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
   const generate = () => {
-    setResult(DOSSIERS[pickCondition(text)]);
+    setResult(SUMMARIES[pickCondition(text)]);
     setChecked({});
   };
 
@@ -31,11 +31,11 @@ function Index() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/10 to-transparent" />
       <header className="glass sticky top-3 z-10 mb-6 rounded-3xl px-5 py-4">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-sm">🩷</span>
-          <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">HerPrior AI</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-sm font-bold text-primary-foreground">H</span>
+          <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">Symptom Translator</span>
         </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">HerPrior</h1>
-        <p className="text-sm text-muted-foreground">Translating patient narratives into ICD-10 medical dossiers.</p>
+        <p className="text-sm text-muted-foreground">Describing your symptoms in standard medical terms (ICD-10 codes) to share with your doctor.</p>
       </header>
 
       <section className="glass rounded-3xl p-5">
@@ -43,22 +43,22 @@ function Index() {
         <textarea id="sym" value={text} onChange={(e) => setText(e.target.value)} rows={6}
           placeholder="Tell us what you've been feeling, in your own words…"
           className="mt-3 w-full resize-none rounded-2xl border border-border bg-background/60 p-4 text-[15px] outline-none focus:ring-2 focus:ring-ring" />
+        <p className="mt-2 text-xs text-muted-foreground">Nothing you write here is stored.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => setText(SCENARIOS.endo)} className="pill">🌸 Endometriosis Scenario</button>
-          <button onClick={() => setText(SCENARIOS.pots)} className="pill">⚡ POTS/Dysautonomia Scenario</button>
+          <button onClick={() => setText(SCENARIOS.endo)} className="pill">Endometriosis Scenario</button>
+          <button onClick={() => setText(SCENARIOS.pots)} className="pill">POTS/Dysautonomia Scenario</button>
         </div>
       </section>
 
       <button onClick={generate} disabled={!text.trim()}
         className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold shadow-lg disabled:opacity-50">
-        ✨ Generate Clinical Dossier
+        Generate Clinical Summary
       </button>
 
       {result && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
-          <div className="flex items-center justify-center gap-2 rounded-full bg-primary/15 px-4 py-2 text-center text-sm font-semibold text-primary">
-            <span aria-hidden>🩺</span>
-            <span>Clinical Correlation: {result.condition} (ICD-10 Code: {result.code})</span>
+          <div className="rounded-full bg-primary/15 px-4 py-2 text-center text-sm font-semibold text-primary">
+            Clinical Correlation: {result.condition} (ICD-10 Code: {result.code})
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="flex flex-col items-center rounded-3xl bg-background/70 p-4">
@@ -91,9 +91,17 @@ function Index() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-center text-xs text-muted-foreground">Your experience is valid. This dossier supports — not replaces — a conversation with your doctor.</p>
         </section>
       )}
+
+      <section className="glass mt-6 rounded-3xl p-5">
+        <h2 className="text-sm font-semibold">Important to know</h2>
+        <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+          <li>Nothing you write is stored.</li>
+          <li>This is not a medical diagnosis.</li>
+          <li>It describes your symptoms using standard medical terms (like ICD-10 code N80.0) so your human doctor can evaluate you without dismissing your pain.</li>
+        </ul>
+      </section>
     </main>
   );
 }
