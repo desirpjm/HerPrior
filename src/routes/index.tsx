@@ -29,9 +29,6 @@ function Index() {
   const [hasSearched, setHasSearched] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
-  // FIXED OFFICIAL NIH SEARCH ROUTE LINK
-  const nihSearchUrl = `https://medlineplus.gov{encodeURIComponent(text)}&informationRecipient.languageCode.c=en`;
-
   const generate = async () => {
     if (!text.trim()) return;
     setLoading(true);
@@ -159,17 +156,6 @@ function Index() {
                 </button>
               </li>
             ))}
-            
-            <li>
-              <a href={nihSearchUrl} target="_blank" rel="noopener noreferrer" 
-                className="flex w-full items-center justify-between p-4 text-left text-sm font-semibold text-primary hover:bg-primary/5 transition-all">
-                <span className="flex items-center gap-3">
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground font-bold">🔍</span>
-                  <span>Review trusted clinical definitions for these symptoms</span>
-                </span>
-                <span className="text-xs font-bold text-muted-foreground">Open →</span>
-              </a>
-            </li>
           </ul>
         </section>
       )}
