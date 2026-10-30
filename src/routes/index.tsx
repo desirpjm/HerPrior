@@ -29,8 +29,8 @@ function Index() {
   const [hasSearched, setHasSearched] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
-  // Creates an official public query link directly to the NIH MedlinePlus Registry
-  const nihSearchUrl = `https://nih.gov{encodeURIComponent(text)}&affiliate=medlineplus`;
+  // FIXED OFFICIAL NIH SEARCH ROUTE LINK
+  const nihSearchUrl = `https://medlineplus.gov{encodeURIComponent(text)}&informationRecipient.languageCode.c=en`;
 
   const generate = async () => {
     if (!text.trim()) return;
@@ -131,20 +131,6 @@ function Index() {
       {hasSearched && !loading && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
           
-          {/* WARM AND SUPPORTIVE NIH LINK BLOCK */}
-          <div className="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-100 text-sm">
-            <h3 className="font-bold text-blue-900 flex items-center gap-1.5">
-              💡 Explore NIH Health Guides
-            </h3>
-            <p className="text-xs text-blue-700 mt-1 mb-3">
-              Read trusted, official health resources and articles from the National Institutes of Health regarding what you're experiencing.
-            </p>
-            <a href={nihSearchUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-block text-center w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-sm">
-              Read Official NIH Information →
-            </a>
-          </div>
-
           <h2 className="text-sm font-semibold mb-3">Live Matching Medical Codes:</h2>
           {results.length > 0 ? (
             <div className="space-y-3 mb-6">
@@ -158,7 +144,7 @@ function Index() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground p-4 text-center mb-6">No exact code matches found. Try describing your symptoms using slightly different words, or use the health guides link above.</p>
+            <p className="text-sm text-muted-foreground p-4 text-center mb-6">No exact code matches found. Try describing your symptoms using slightly different words.</p>
           )}
 
           <h2 className="text-sm font-semibold">Physician Checklist Guide</h2>
@@ -173,6 +159,17 @@ function Index() {
                 </button>
               </li>
             ))}
+            
+            <li>
+              <a href={nihSearchUrl} target="_blank" rel="noopener noreferrer" 
+                className="flex w-full items-center justify-between p-4 text-left text-sm font-semibold text-primary hover:bg-primary/5 transition-all">
+                <span className="flex items-center gap-3">
+                  <span className="grid h-5 w-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground font-bold">🔍</span>
+                  <span>Review trusted clinical definitions for these symptoms</span>
+                </span>
+                <span className="text-xs font-bold text-muted-foreground">Open →</span>
+              </a>
+            </li>
           </ul>
         </section>
       )}
