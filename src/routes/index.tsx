@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { DOSSIERS, type Dossier, SCENARIOS, pickCondition } from "@/lib/dossier";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,47 +16,13 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Dossier = { condition: string; code: string; match: number; delay: string; terms: string[]; questions: string[] };
-
-const DOSSIERS: Record<"endo" | "pots", Dossier> = {
-  endo: {
-    condition: "Endometriosis", code: "N80.0", match: 98, delay: "8.0",
-    terms: ["Dysmenorrhea", "Pelvic Pain", "Dyspareunia", "Gastrointestinal Distress"],
-    questions: [
-      "Could my symptoms indicate deep infiltrating endometriosis?",
-      "Would a transvaginal ultrasound or MRI by an endometriosis specialist be appropriate?",
-      "Should we consider diagnostic laparoscopy?",
-      "Could my bowel symptoms be related to endometrial lesions?",
-    ],
-  },
-  pots: {
-    condition: "POTS / Dysautonomia", code: "G90.A", match: 94, delay: "5.9",
-    terms: ["Orthostatic Tachycardia", "Presyncope", "Exercise Intolerance", "Chronic Fatigue"],
-    questions: [
-      "Could we perform an active stand test or tilt table test?",
-      "Should we check for hypermobility or autoimmune causes?",
-      "Would increased salt and fluid intake be safe for me?",
-      "Should I be referred to an autonomic specialist?",
-    ],
-  },
-};
-
-const SCENARIOS = {
-  endo: "Every period I get cramps so bad I can't stand up, and painkillers barely help. It hurts during sex, and around my cycle I get bloating, nausea and painful bowel movements. This has been going on since I was a teenager.",
-  pots: "When I stand up my heart races and I feel dizzy, like I'm about to faint. I'm exhausted all the time, showers make it worse, and I can't exercise without feeling awful for days.",
-};
-
 function Index() {
   const [text, setText] = useState("");
   const [result, setResult] = useState<Dossier | null>(null);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
   const generate = () => {
-    const t = text.toLowerCase();
-    const score = (words: string[]) => words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
-    const endo = score(["period", "cramp", "sex", "intercourse", "bowel", "bloat", "nausea", "pelvic", "cycle", "menstrual"]);
-    const pots = score(["dizzy", "dizz", "faint", "heart rac", "tachy", "lighthead", "standing up", "exercise", "showers"]);
-    setResult(pots > endo ? DOSSIERS.pots : DOSSIERS.endo);
+    setResult(DOSSIERS[pickCondition(text)]);
     setChecked({});
   };
 
