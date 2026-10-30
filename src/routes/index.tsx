@@ -31,7 +31,7 @@ function Index() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/10 to-transparent" />
       <header className="glass sticky top-3 z-10 mb-6 rounded-3xl px-5 py-4">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-sm font-bold text-primary-foreground">H</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-xs font-bold text-primary-foreground">HP</span>
           <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">Symptom Translator</span>
         </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">HerPrior</h1>
