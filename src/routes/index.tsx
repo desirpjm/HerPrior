@@ -4,9 +4,11 @@ import { SCENARIOS } from "@/lib/dossier";
 import { createClient } from "@supabase/supabase-js";
 
 // Initialize your secure live connection to the 70k codes table
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"];
+const supabaseAnonKey = import.meta.env["VITE_SUPABASE_ANON_KEY"];
+// createClient throws when the URL is missing, which would crash the whole page during SSR
+export const supabase =
+  supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,7 +39,14 @@ function Index() {
     if (!text.trim()) return;
     setLoading(true);
     setHasSearched(true);
-    
+
+    if (!supabase) {
+      console.error("Supabase is not configured: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY");
+      setLoading(false);
+      setResults([]);
+      return;
+    }
+
     // Direct live query straight to your 70k table rows matching the text input
     const { data, error } = await supabase
       .from("icd10_local")
