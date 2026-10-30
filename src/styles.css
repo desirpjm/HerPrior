@@ -142,3 +142,38 @@
     color: var(--color-foreground);
   }
 }
+
+:root {
+  --background: oklch(0.97 0.018 350);
+  --foreground: oklch(0.22 0.07 335);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.07 335);
+  --primary: oklch(0.68 0.12 18);
+  --primary-foreground: oklch(1 0 0);
+  --primary-glow: oklch(0.8 0.1 355);
+  --muted-foreground: oklch(0.45 0.05 340);
+  --border: oklch(0.9 0.03 350);
+  --ring: oklch(0.68 0.12 18);
+}
+body { font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+@utility glass {
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in oklab, var(--card) 60%, transparent);
+  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+@utility pill {
+  border-radius: 9999px; padding: 0.5rem 0.9rem; font-size: 0.85rem; font-weight: 500;
+  background: var(--card); border: 1px solid var(--border); transition: all .2s;
+  &:hover { box-shadow: 0 6px 16px -8px var(--primary); transform: translateY(-1px); }
+}
+@utility btn-hero {
+  background: linear-gradient(135deg, var(--primary-glow), var(--primary));
+  color: var(--primary-foreground);
+  box-shadow: 0 12px 28px -10px var(--primary); transition: all .2s;
+  &:hover { transform: translateY(-1px); box-shadow: 0 16px 32px -10px var(--primary); }
+  &:active { transform: scale(.98); }
+}
+@utility ring-metric {
+  background: conic-gradient(var(--primary) var(--p), var(--border) 0);
+}
