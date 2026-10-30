@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { SUMMARIES, type Summary, SCENARIOS, pickCondition } from "@/lib/dossier";
+import { SCENARIOS } from "@/lib/dossier";
+import { createClient } from "@supabase/supabase-js";
+
+// Initialize your secure live connection to the 70k codes table
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,14 +22,35 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+interface ICDResult {
+  code: string;
+  description: string;
+}
+
 function Index() {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<Summary | null>(null);
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [results, setResults] = useState<ICDResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const generate = () => {
-    setResult(SUMMARIES[pickCondition(text)]);
-    setChecked({});
+  const generate = async () => {
+    if (!text.trim()) return;
+    setLoading(true);
+    setHasSearched(true);
+    
+    // Direct live query straight to your 70k table rows matching the text input
+    const { data, error } = await supabase
+      .from("icd10_local")
+      .select("code, description")
+      .ilike("description", `%${text}%`)
+      .limit(5);
+
+    setLoading(false);
+    if (error) {
+      console.error("Database query error:", error.message);
+      return;
+    }
+    setResults(data || []);
   };
 
   return (
@@ -45,52 +72,39 @@ function Index() {
           className="mt-3 w-full resize-none rounded-2xl border border-border bg-background/60 p-4 text-[15px] outline-none focus:ring-2 focus:ring-ring" />
         <p className="mt-2 text-xs text-muted-foreground">Nothing you write here is stored.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => setText(SCENARIOS.endo)} className="pill">Endometriosis Scenario</button>
-          <button onClick={() => setText(SCENARIOS.pots)} className="pill">POTS/Dysautonomia Scenario</button>
+          <button onClick={() => setText(SCENARIOS.endo || "endometriosis pain")} className="pill">Endometriosis Scenario</button>
+          <button onClick={() => setText(SCENARIOS.pots || "dizziness fatigue")} className="pill">POTS/Dysautonomia Scenario</button>
         </div>
       </section>
 
-      <button onClick={generate} disabled={!text.trim()}
+      <button onClick={generate} disabled={!text.trim() || loading}
         className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold shadow-lg disabled:opacity-50">
-        Generate Clinical Summary
+        {loading ? "Searching 70,000 Codes..." : "Generate Clinical Summary"}
       </button>
 
-      {result && (
+      {hasSearched && !loading && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
-          <div className="rounded-full bg-primary/15 px-4 py-2 text-center text-sm font-semibold text-primary">
-            Clinical Correlation: {result.condition} (ICD-10 Code: {result.code})
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="flex flex-col items-center rounded-3xl bg-background/70 p-4">
-              <div className="ring-metric grid h-20 w-20 place-items-center rounded-full" style={{ ["--p" as string]: `${result.match}%` }}>
-                <div className="grid h-16 w-16 place-items-center rounded-full bg-card text-lg font-bold">{result.match}%</div>
-              </div>
-              <p className="mt-2 text-center text-xs text-muted-foreground">Correlation Match</p>
+          <h2 className="text-sm font-semibold mb-3">Live Matching Medical Codes:</h2>
+          
+          {results.length > 0 ? (
+            <div className="space-y-3">
+              {results.map((res) => (
+                <div key={res.code} className="p-4 rounded-2xl bg-card border border-border">
+                  <div className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary w-fit mb-1">
+                    ICD-10 Code: {res.code}
+                  </div>
+                  <p className="text-sm font-medium mt-1">{res.description}</p>
+                </div>
+              ))}
             </div>
-            <div className="flex flex-col items-center justify-center rounded-3xl bg-background/70 p-4">
-              <p className="text-4xl font-bold text-primary">{result.delay}</p>
-              <p className="mt-1 text-center text-xs text-muted-foreground">Years Avg Diagnostic Delay</p>
-            </div>
-          </div>
+          ) : (
+            <p className="text-sm text-muted-foreground p-4 text-center">No exact code matches found for that term in the 70k database. Try searching another symptom description.</p>
+          )}
 
-          <h2 className="mt-6 text-sm font-semibold">Translated Terms</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {result.terms.map((t) => <span key={t} className="rounded-full border border-primary/30 bg-card px-3 py-1.5 text-sm">{t}</span>)}
+          <h2 className="mt-6 text-sm font-semibold">Physician Checklist Guide</h2>
+          <div className="mt-2 p-4 rounded-2xl bg-card border border-border text-sm text-muted-foreground">
+            Bring these matched diagnostic categories to your healthcare appointment to request formal evaluation and screenings.
           </div>
-
-          <h2 className="mt-6 text-sm font-semibold">Physician Checklist</h2>
-          <ul className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-card">
-            {result.questions.map((q, i) => (
-              <li key={q}>
-                <button onClick={() => setChecked((c) => ({ ...c, [i]: !c[i] }))} className="flex w-full items-start gap-3 p-4 text-left text-sm">
-                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition ${checked[i] ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
-                    {checked[i] && "✓"}
-                  </span>
-                  <span className={checked[i] ? "text-muted-foreground line-through" : ""}>{q}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 
