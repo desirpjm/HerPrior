@@ -9,8 +9,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HerPrior — NIH Registry & ICD-10 Symptom Search" },
-      { name: "description", content: "Write about your symptoms in your own words and get them described in standard medical terms (ICD-10 codes) to share with your doctor." },
+      { title: "HerPrior — Describe Your Symptoms in Standard Medical Terms" },
+      { name: "description", content: "Write about your symptoms in your own words and get them described in standard medical terms (ICD-10 codes) to share with your doctor. Nothing is stored." },
     ],
   }),
   component: Index,
@@ -109,10 +109,10 @@ function Index() {
       <header className="glass sticky top-3 z-10 mb-6 rounded-3xl px-5 py-4">
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-xs font-bold text-primary-foreground">HP</span>
-          <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">NIH & Database Pipeline</span>
+          <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">Symptom Translator</span>
         </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">HerPrior</h1>
-        <p className="text-sm text-muted-foreground">Cross-referencing natural language symptoms across NIH clinical registries and the 70,000 ICD-10 code matrix.</p>
+        <p className="text-sm text-muted-foreground">Describing your symptoms in standard medical terms (ICD-10 codes) to share with your doctor.</p>
       </header>
 
       <section className="glass rounded-3xl p-5">
@@ -125,27 +125,27 @@ function Index() {
 
       <button onClick={generate} disabled={!text.trim() || loading}
         className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold shadow-lg disabled:opacity-50">
-        {loading ? "Searching Clinical Registries..." : "Generate Clinical Summary"}
+        {loading ? "Translating Symptoms..." : "Generate Clinical Summary"}
       </button>
 
       {hasSearched && !loading && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
           
-          {/* NEW PROMINENT NIH WEB ELEMENT */}
-          <div className="mb-5 p-4 rounded-2xl bg-blue-50 border border-blue-100 text-sm">
+          {/* WARM AND SUPPORTIVE NIH LINK BLOCK */}
+          <div className="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-100 text-sm">
             <h3 className="font-bold text-blue-900 flex items-center gap-1.5">
-              🌐 Live NIH National Directory Guidance
+              💡 Explore NIH Health Guides
             </h3>
             <p className="text-xs text-blue-700 mt-1 mb-3">
-              Review official clinical studies and patient definitions from the National Institutes of Health based on your symptoms.
+              Read trusted, official health resources and articles from the National Institutes of Health regarding what you're experiencing.
             </p>
             <a href={nihSearchUrl} target="_blank" rel="noopener noreferrer"
               className="inline-block text-center w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-sm">
-              Open Official NIH MedlinePlus Directory →
+              Read Official NIH Information →
             </a>
           </div>
 
-          <h2 className="text-sm font-semibold mb-3">Matching ICD-10 Database Codes:</h2>
+          <h2 className="text-sm font-semibold mb-3">Live Matching Medical Codes:</h2>
           {results.length > 0 ? (
             <div className="space-y-3 mb-6">
               {results.map((res) => (
@@ -158,7 +158,7 @@ function Index() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground p-4 text-center mb-6">No exact code matches found inside the local matrix. Use the NIH directory link above for a wider search mapping.</p>
+            <p className="text-sm text-muted-foreground p-4 text-center mb-6">No exact code matches found. Try describing your symptoms using slightly different words, or use the health guides link above.</p>
           )}
 
           <h2 className="text-sm font-semibold">Physician Checklist Guide</h2>
@@ -182,7 +182,7 @@ function Index() {
         <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
           <li>Nothing you write is stored.</li>
           <li>This is not a medical diagnosis.</li>
-          <li>It maps symptoms into standardized terminology so your doctor can evaluate you without dismissing your pain.</li>
+          <li>It describes your symptoms using standard medical terms (like ICD-10 code N80.0) so your human doctor can evaluate you without dismissing your pain.</li>
         </ul>
       </section>
     </main>
