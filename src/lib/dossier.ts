@@ -1,6 +1,6 @@
 export type ConditionKey = "endo" | "pots";
 
-export type Dossier = {
+export type Summary = {
   condition: string;
   code: string;
   match: number;
@@ -9,7 +9,7 @@ export type Dossier = {
   questions: string[];
 };
 
-export const DOSSIERS: Record<ConditionKey, Dossier> = {
+export const SUMMARIES: Record<ConditionKey, Summary> = {
   endo: {
     condition: "Endometriosis",
     code: "N80.0",
