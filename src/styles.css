@@ -144,16 +144,20 @@
 }
 
 :root {
-  --background: oklch(0.97 0.018 350);
-  --foreground: oklch(0.22 0.07 335);
+  --background: oklch(0.968 0.017 355.1);          /* #FFF0F5 soft blush */
+  --foreground: oklch(0.232 0.062 330.1);          /* #2D112B deep plum */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.07 335);
-  --primary: oklch(0.68 0.12 18);
+  --card-foreground: oklch(0.232 0.062 330.1);
+  --primary: oklch(0.708 0.116 19.7);              /* #E08283 rose gold */
   --primary-foreground: oklch(1 0 0);
-  --primary-glow: oklch(0.8 0.1 355);
-  --muted-foreground: oklch(0.45 0.05 340);
-  --border: oklch(0.9 0.03 350);
-  --ring: oklch(0.68 0.12 18);
+  --primary-glow: oklch(0.83 0.09 15);
+  --accent: oklch(0.94 0.03 350);
+  --accent-foreground: oklch(0.232 0.062 330.1);
+  --muted: oklch(0.94 0.03 350);
+  --muted-foreground: oklch(0.5 0.05 340);
+  --border: oklch(0.9 0.035 350);
+  --input: oklch(0.9 0.035 350);
+  --ring: oklch(0.708 0.116 19.7);
 }
 body { font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 @utility glass {
