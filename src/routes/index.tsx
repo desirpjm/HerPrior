@@ -58,9 +58,13 @@ function Index() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-4 pb-16 pt-6">
+    <main className="relative mx-auto min-h-screen max-w-md px-4 pb-16 pt-6">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/10 to-transparent" />
       <header className="glass sticky top-3 z-10 mb-6 rounded-3xl px-5 py-4">
-        <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">HerPrior AI</span>
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-primary-glow to-primary text-sm">🩷</span>
+          <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">HerPrior AI</span>
+        </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">HerPrior</h1>
         <p className="text-sm text-muted-foreground">Translating patient narratives into ICD-10 medical dossiers.</p>
       </header>
@@ -77,14 +81,15 @@ function Index() {
       </section>
 
       <button onClick={generate} disabled={!text.trim()}
-        className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold disabled:opacity-50">
-        Generate Clinical Dossier
+        className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold shadow-lg disabled:opacity-50">
+        ✨ Generate Clinical Dossier
       </button>
 
       {result && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
-          <div className="rounded-full bg-primary/15 px-4 py-2 text-center text-sm font-semibold text-primary">
-            Clinical Correlation: {result.condition} (ICD-10 Code: {result.code})
+          <div className="flex items-center justify-center gap-2 rounded-full bg-primary/15 px-4 py-2 text-center text-sm font-semibold text-primary">
+            <span aria-hidden>🩺</span>
+            <span>Clinical Correlation: {result.condition} (ICD-10 Code: {result.code})</span>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="flex flex-col items-center rounded-3xl bg-background/70 p-4">
