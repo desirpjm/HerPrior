@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import { SCENARIOS, SUMMARIES, pickCondition, type ConditionKey } from "@/lib/dossier";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,88 +13,29 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-interface ICDResult {
-  code: string;
-  description: string;
-}
-
 function Index() {
   const [text, setText] = useState("");
-  const [results, setResults] = useState<ICDResult[]>([]);
-  const [dynamicQuestions, setDynamicQuestions] = useState<string[]>([]);
+  const [summary, setSummary] = useState<(typeof SUMMARIES)[ConditionKey] | null>(null);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
+
+  const fill = (key: ConditionKey) => {
+    setText(SCENARIOS[key]);
+    setSummary(null);
+    setHasSearched(false);
+    setChecked({});
+  };
 
   const generate = async () => {
     if (!text.trim()) return;
     setLoading(true);
     setHasSearched(true);
     setChecked({});
-
-    const rawInput = text.toLowerCase();
-    const brokenSymptoms = rawInput.split(/[\s,]+/); 
-    let medicalSearchQueries: string[] = [];
-    let generatedQuestions: string[] = [];
-
-    if (rawInput.includes("cramp") || rawInput.includes("period") || rawInput.includes("endo")) {
-      medicalSearchQueries.push("Dysmenorrhea", "Endometriosis", "Pelvic pain");
-      generatedQuestions.push(
-        "Does my symptom history warrant an exploratory screening or pelvic ultrasound for Endometriosis?",
-        "Could we evaluate if these cycle-linked pain levels align with chronic pelvic conditions?",
-        "Are there targeted pain management protocols we can look into rather than just masking the symptoms?"
-      );
-    }
-    
-    if (rawInput.includes("dizzy") || rawInput.includes("heart") || rawInput.includes("stand") || rawInput.includes("pots")) {
-      medicalSearchQueries.push("Tachycardia", "Autonomic nervous system", "Syncope");
-      generatedQuestions.push(
-        "Can we perform an active orthostatic stand check or a Tilt Table test in the clinic today?",
-        "Could these symptoms point toward Postural Orthostatic Tachycardia Syndrome (POTS)?",
-        "Should we review my hemodynamic response to rule out underlying autonomic dysfunction?"
-      );
-    }
-
-    if (rawInput.includes("adhd") || rawInput.includes("focus") || rawInput.includes("brain")) {
-      medicalSearchQueries.push("Attention deficit", "Hyperkinetic disorders", "Cognitive");
-      generatedQuestions.push(
-        "Could these executive function struggles point toward an adult female presentation of ADHD?",
-        "Can we conduct a standardized diagnostic profiling checklist during my next intake?",
-        "Are there targeted cognitive or neurological screening metrics we should track?"
-      );
-    }
-
-    if (medicalSearchQueries.length === 0) {
-      medicalSearchQueries = brokenSymptoms.filter(w => w.length > 3).map(w => w.charAt(0).toUpperCase() + w.slice(1));
-      if (medicalSearchQueries.length === 0) medicalSearchQueries = [text];
-      
-      generatedQuestions.push(
-        "Does my natural description of these symptoms warrant standard clinical indexing or specific diagnostic profiling?",
-        "What specific screening categories or diagnostic codes should we add to my medical chart today?",
-        "Can we set up a follow-up assessment sequence if these physical markers do not resolve?"
-      );
-    }
-
-    try {
-      let combinedRows: ICDResult[] = [];
-      for (const query of medicalSearchQueries.slice(0, 3)) {
-        const { data } = await supabase
-          .from("icd10_local")
-          .select("code, description")
-          .ilike("description", `%${query}%`)
-          .limit(3);
-        
-        if (data) combinedRows = [...combinedRows, ...data];
-      }
-
-      const cleanList = combinedRows.filter((v, i, a) => a.findIndex(t => t.code === v.code) === i);
-      setResults(cleanList.slice(0, 5));
-      setDynamicQuestions(generatedQuestions);
-    } catch (err) {
-      console.error("Query failed:", err);
-    } finally {
-      setLoading(false);
-    }
+    // All matching happens on your device — nothing is sent or stored.
+    const match = SUMMARIES[pickCondition(text)];
+    setSummary(match);
+    setLoading(false);
   };
 
   return (
@@ -120,33 +58,47 @@ function Index() {
         <p className="mt-2 text-xs text-muted-foreground">Nothing you write here is stored.</p>
       </section>
 
+      <div className="mt-4 flex gap-2">
+        <button onClick={() => fill("endo")} className="flex-1 rounded-full border border-border bg-background/70 px-4 py-2.5 text-sm font-medium transition hover:bg-accent">
+          Period pain example
+        </button>
+        <button onClick={() => fill("pots")} className="flex-1 rounded-full border border-border bg-background/70 px-4 py-2.5 text-sm font-medium transition hover:bg-accent">
+          Dizziness example
+        </button>
+      </div>
+
       <button onClick={generate} disabled={!text.trim() || loading}
         className="btn-hero mt-5 w-full rounded-full py-4 text-base font-semibold shadow-lg disabled:opacity-50">
         {loading ? "Translating Symptoms..." : "Generate Clinical Summary"}
       </button>
 
-      {hasSearched && !loading && (
+      {hasSearched && !loading && summary && (
         <section className="glass mt-6 animate-in fade-in slide-in-from-bottom-4 rounded-3xl p-5 duration-500">
-          
-          <h2 className="text-sm font-semibold mb-3">Live Matching Medical Codes:</h2>
-          {results.length > 0 ? (
-            <div className="space-y-3 mb-6">
-              {results.map((res) => (
-                <div key={res.code} className="p-4 rounded-2xl bg-card border border-border">
-                  <div className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary w-fit mb-1">
-                    ICD-10 Code: {res.code}
-                  </div>
-                  <p className="text-sm font-medium mt-1">{res.description}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground p-4 text-center mb-6">No exact code matches found. Try describing your symptoms using slightly different words.</p>
-          )}
+          <div className="rounded-full bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary">
+            Clinical Correlation: {summary.condition} (ICD-10 Code: {summary.code})
+          </div>
 
-          <h2 className="text-sm font-semibold">Physician Checklist Guide</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-card border border-border p-4 text-center">
+              <p className="text-2xl font-bold text-primary">{summary.match}%</p>
+              <p className="mt-1 text-xs text-muted-foreground">Correlation Match</p>
+            </div>
+            <div className="rounded-2xl bg-card border border-border p-4 text-center">
+              <p className="text-2xl font-bold text-primary">{summary.delay}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Years Avg Diagnostic Delay</p>
+            </div>
+          </div>
+
+          <h2 className="mt-6 text-sm font-semibold">Translated Terms</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {summary.terms.map((term) => (
+              <span key={term} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{term}</span>
+            ))}
+          </div>
+
+          <h2 className="mt-6 text-sm font-semibold">Physician Checklist Guide</h2>
           <ul className="mt-2 divide-y divide-border overflow-hidden rounded-2xl bg-card border border-border">
-            {dynamicQuestions.map((q, i) => (
+            {summary.questions.map((q, i) => (
               <li key={i}>
                 <button onClick={() => setChecked((c) => ({ ...c, [i]: !c[i] }))} className="flex w-full items-start gap-3 p-4 text-left text-sm">
                   <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition ${checked[i] ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
