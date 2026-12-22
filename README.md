@@ -1,52 +1,32 @@
-# Herprior
+# HerPrior
 
-Build a stunning, mobile-first web app called 'HerPrior' designed with a modern Apple/iOS aesthetic (inspired by Co-Star, Shelf, and Apple Health).
+HerPrior is a mobile-first symptom translator that helps people describe symptoms in standard medical terms and prepare questions to discuss with a healthcare professional.
 
-Visual Design & Vibe:
+**Live app:** https://herprior.lovable.app
 
-Palette: Soft blush pink (#FFF0F5), rose gold accents (#E08283), crisp white frosted-glass cards (bg-white/80 backdrop-blur-lg), deep plum/burgundy text for high contrast readability (#2D112B).
+## What it does
 
-Layout: iOS-style rounded containers (rounded-3xl), smooth segmented pill tabs, tactile buttons with subtle shadow hover effects, and clean typography (SF Pro / Inter style).
+- Accepts a symptom description or one of two built-in example scenarios.
+- Matches the text locally against built-in keyword rules and displays a corresponding example summary, medical terms, and discussion checklist.
+- Keeps matching in the browser; symptom text is not sent to a server or stored.
 
-Core Features & Screen Structure:
-
-Header: Sleek iOS navigation bar with a subtle pink badge saying 'HerPrior AI' and a subtitle: 'Translating patient narratives into ICD-10 medical dossiers.'
-
-Card 1 (Input): A large, elegant text area labeled 'Describe your symptoms naturally'. Below it, add two quick-fill pill buttons: '🌸 Endometriosis Scenario' and '⚡ POTS/Dysautonomia Scenario'.
-
-Action Button: A prominent pink-to-rose gradient button saying 'Generate Clinical Dossier'.
-
-Card 2 (Results / Dossier): Appears when generated, featuring:
-
-Top Status Pill: 'Clinical Correlation: Endometriosis (ICD-10 Code: N80.0)'
-
-Metric Rings/Cards: '98% Correlation Match' and '8.0 Years Avg Diagnostic Delay'.
-
-Translated Terms Section: Pill tags for 'Dysmenorrhea', 'Pelvic Pain', 'Dyspareunia', 'Gastrointestinal Distress'.
-
-Physician Checklist: Interactive iOS-style checkboxes with questions like 'Could my symptoms indicate deep infiltrating endometriosis?'
-
-Keep the interface clean, intuitive, and deeply empathetic.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://herprior.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e984e91b-118f-4183-9cc9-602908095890).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+HerPrior is an informational tool, not a medical device or diagnosis. Its results are predefined examples and should not be treated as clinical assessments. Discuss health concerns with a qualified healthcare professional.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+## Available scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run tests |
